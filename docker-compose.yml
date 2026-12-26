@@ -1,0 +1,73 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: server/Dockerfile
+      target: build
+    working_dir: /src/server
+    command: dotnet watch run --project ./server.csproj --no-launch-profile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+      JWT__ValidIss: "${JWT__ValidIss}"
+      JWT__ValidAud: "${JWT__ValidAud}"
+      JWT__SecretKey: "${JWT__SecretKey}"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ecommerceproductsdatabase;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./server:/src
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD
+        - /opt/mssql-tools18/bin/sqlcmd
+        - -S
+        - localhost
+        - -U
+        - sa
+        - -P
+        - "${SA_PASSWORD}"
+        - -C
+        - -Q
+        - "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./TEXT-2-CAD
+      dockerfile: Dockerfile
+    container_name: engineer-ai-frontend
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    depends_on:
+      - server
+    networks:
+      - app-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  app-network:
+    driver: bridge

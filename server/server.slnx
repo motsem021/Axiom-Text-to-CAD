@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".env" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="server.AppHost/server.AppHost.csproj" />
+  <Project Path="server.ServiceDefaults/server.ServiceDefaults.csproj" />
+  <Project Path="server/server.csproj" />
+</Solution>

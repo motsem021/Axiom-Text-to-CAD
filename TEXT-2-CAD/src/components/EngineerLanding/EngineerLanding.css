@@ -1,0 +1,20 @@
+/* Page wrapper, theme colors, 3D canvas layer */
+.eng{
+  --bg:#0f2a5c; --line:rgba(255,255,255,.06); --ink:#f4f7ff; --muted:#a9b8dc;
+  --accent:#ffb703; --accent-ink:#13203f;
+  position:relative; min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;
+  color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.eng *{box-sizing:border-box;margin:0}
+.eng-canvas{position:absolute; inset:0; pointer-events:none}
+.eng-canvas canvas{display:block; width:100%; height:100%}
+.eng-shade{
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(15,42,92,.75), transparent 100%),
+    radial-gradient(900px circle at var(--mx,50%) var(--my,45%), rgba(255,183,3,.10), transparent 70%);
+}

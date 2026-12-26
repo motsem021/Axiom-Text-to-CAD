@@ -1,0 +1,66 @@
+services:
+
+  server:
+    image: ${DOCKER_REGISTRY-}server
+
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: build
+
+    working_dir: /src/server
+
+    command: dotnet watch run --no-launch-profile
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "https://+:8081;http://+:8080"
+
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/server.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "YourPassword123!"
+
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      JWT__ValidIss: AxiomAPI
+      JWT__ValidAud: AxiomClient
+      JWT__SecretKey: THIS_IS_A_VERY_LONG_SECRET_KEY_FOR_AXIOM_JWT_2026
+
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ecommerceproductsdatabase;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+
+    volumes:
+      - .:/src
+      - "${USERPROFILE}/.aspnet/https:/https:ro"
+
+    depends_on:
+      - sqlserver
+
+    networks:
+      - app-network
+
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+    networks:
+      - app-network
+
+
+volumes:
+  sqlserver_data:
+
+
+networks:
+  app-network:

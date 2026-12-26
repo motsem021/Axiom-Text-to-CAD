@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.vs/
+bin/
+obj/
+node_modules/
+.angular/
+dist/
+*.pfx
+*.key
+*.pem
